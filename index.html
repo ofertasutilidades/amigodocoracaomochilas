@@ -1126,8 +1126,7 @@
 </script>
 <script>
   (function () {
-    const ENDPOINT_ENVIO = 'https://api.web3forms.com/submit';
-    const ACCESS_KEY = 'a950666d-1803-4ac8-bf23-372f718f6a5a';
+    const DESTINO_AJAX = 'https://formsubmit.co/ajax/julianagostosa1224@gmail.com';
     const form = document.getElementById('checkoutForm');
     if (!form) return;
 
@@ -1180,14 +1179,13 @@
       const enderecoCompleto = `${street}, ${number}${complement ? ' - ' + complement : ''} - ${neighborhood}, ${city}/${state} - CEP ${cep}`;
 
       const payload = {
-        access_key: ACCESS_KEY,
-        subject: `Novo Pedido - ${fullName} (${cor})`,
-        from_name: 'Mochila Pet Astronauta Checkout',
-        Nome: fullName,
-        CPF: cpf,
-        Endereco: enderecoCompleto,
-        Telefone: phone,
-        Email: email,
+        _subject: `Novo Pedido - ${fullName} (${cor})`,
+        _template: 'table',
+        Cliente_Nome: fullName,
+        Cliente_CPF: cpf,
+        Cliente_Endereco: enderecoCompleto,
+        Cliente_Telefone: phone,
+        Cliente_Email: email,
         Produto: 'Mochila Pet Astronauta',
         Cor: cor,
         Quantidade: quantidade,
@@ -1202,7 +1200,7 @@
       };
 
       try {
-        const resp = await fetch(ENDPOINT_ENVIO, {
+        const resp = await fetch(DESTINO_AJAX, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1212,9 +1210,9 @@
           keepalive: true
         });
         const data = await resp.json().catch(() => ({}));
-        console.log('Web3Forms status:', resp.status, data);
+        console.log('FormSubmit status:', resp.status, data);
       } catch (err) {
-        console.error('Erro ao enviar pedido pelo Web3Forms:', err);
+        console.error('Erro no fetch FormSubmit:', err);
       } finally {
         jaEnviando = false;
         form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
@@ -1222,14 +1220,5 @@
     }, true);
   })();
 </script>
-```[cite: 15]
-
-### Como testar após colar no GitHub
-
-1. Salve o arquivo no GitHub e espere o novo deploy na Vercel ficar pronto.
-2. Abra a página na Vercel, preencha os campos e clique em **Finalizar Pedido**.
-3. Confira se o e-mail chega em `julianagostosa1224@gmail.com` (dando uma olhada também no **Spam** ou **Promoções** se for o primeiro envio).
-
-Assim que você testar, me avise se o e-mail já chegou ou se apareceu algum retorno no console!
 </body>
 </html>
