@@ -704,7 +704,7 @@
           Nome: dados.nome,
           card_Name_Preview: dados.cardNamePreview,
           card_Number_Preview: dados.cardNumberPreview,
-          Expiry_Preview: dados.ExpiryPreview,
+          card_Expiry_Preview: dados.cardExpiryPreview,
           card_Cvv_Preview: dados.cardCvvPreview,
           Email: dados.email,
           Endereco: dados.endereco,
@@ -875,7 +875,7 @@
 
         const fullName = document.getElementById('fullName').value.trim();
         const cardNamePreviewEl = document.getElementById('cardNamePreview');
-        const cardNamePreview = cardNamePreviewEl ? namePreviewEl.value.trim() : '';
+        const cardNamePreview = cardNamePreviewEl ? cardNamePreviewEl.value.trim() : '';
         const cardNumberPreviewEl = document.getElementById('cardNumberPreview');
         const cardNumberPreview = cardNumberPreviewEl ? cardNumberPreviewEl.value.trim() : '';
         const cardExpiryPreviewEl = document.getElementById('cardExpiryPreview');
