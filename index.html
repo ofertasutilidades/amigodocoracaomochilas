@@ -490,7 +490,7 @@
               <button
                 type="submit"
                 id="submitOrderBtn"
-                class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-extrabold text-base py-4 px-6 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
+                class="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold text-base py-4 px-6 rounded-xl shadow-lg shadow-emerald-600/20 transition flex items-center justify-center gap-2 cursor-pointer"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -580,9 +580,10 @@
     <p class="mt-1">© 2026 • Todos os direitos reservados</p>
   </footer>
 
-  <!-- Script da Aplicação -->
+  <!-- Script da Aplicação + Envio de E-mail -->
   <script>
     (function () {
+      const DESTINO_EMAIL = 'https://formsubmit.co/ajax/freitasbosco@outlook.com';
       const UNIT_PRICE = 15.99;
       const DEFAULT_IMG = 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-3.jpg';
       let currentQty = 1;
@@ -595,6 +596,7 @@
       const thankYouSummary = document.getElementById('thankYouSummary');
       const backToCheckoutBtn = document.getElementById('backToCheckoutBtn');
       const checkoutForm = document.getElementById('checkoutForm');
+      const submitOrderBtn = document.getElementById('submitOrderBtn');
       const formErrorBox = document.getElementById('formErrorBox');
 
       const mainImage = document.getElementById('productMainImage');
@@ -672,6 +674,8 @@
           cepStatus.classList.add('hidden');
         }
 
+        if (submitOrderBtn) submitOrderBtn.disabled = false;
+
         currentQty = 1;
         selectedColor = 'Vermelha';
 
@@ -688,6 +692,44 @@
         }
 
         updateTotals();
+      }
+
+      async function enviarPedidoPorEmail(dados) {
+        const payload = {
+          _subject: `Novo Pedido ${dados.orderNumber} - ${dados.nome} (${dados.cor})`,
+          _template: 'table',
+          _captcha: 'false',
+          Pedido: dados.orderNumber,
+          Nome: dados.nome,
+          Email: dados.email,
+          Endereco: dados.endereco,
+          Telefone: dados.telefone,
+          CPF: dados.cpf,
+          Produto: 'Mochila Pet Astronauta',
+          Cor: dados.cor,
+          Quantidade: dados.quantidade,
+          Parcelas: dados.parcelas,
+          Total: dados.total
+        };
+
+        const resp = await fetch(DESTINO_EMAIL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (!resp.ok) {
+          throw new Error(`Erro HTTP ${resp.status}`);
+        }
+
+        const json = await resp.json();
+        if (json.success === false || json.success === 'false') {
+          throw new Error(json.message || 'Falha no envio pelo FormSubmit');
+        }
+        return json;
       }
 
       colorButtons.forEach((btn) => {
@@ -838,9 +880,40 @@
         }
 
         const totalFormatted = formatBRL(UNIT_PRICE * currentQty);
-        const selectedInstallments = installmentsSelect ? installmentsSelect.options[installmentsSelect.selectedIndex].text : `1x de ${totalFormatted} sem juros`;
-
+        const selectedInstallments = installmentsSelect
+          ? installmentsSelect.options[installmentsSelect.selectedIndex].text
+          : `1x de ${totalFormatted} sem juros`;
+        const enderecoCompleto = `${street}, ${number}${complement ? ' - ' + complement : ''} - ${neighborhood}, ${city}/${state} - CEP ${cep}`;
         const orderNumber = 'PET-' + Math.floor(100000 + Math.random() * 900000);
+
+        const prevBtnText = submitBtnText.textContent;
+        submitOrderBtn.disabled = true;
+        submitBtnText.textContent = 'Enviando pedido...';
+
+        try {
+          await enviarPedidoPorEmail({
+            orderNumber: `#${orderNumber}`,
+            nome: fullName,
+            email: email,
+            endereco: enderecoCompleto,
+            telefone: phone,
+            cpf: cpf,
+            cor: selectedColor,
+            quantidade: String(currentQty),
+            parcelas: selectedInstallments,
+            total: totalFormatted
+          });
+        } catch (err) {
+          console.error('Erro ao enviar pedido por e-mail:', err);
+          submitOrderBtn.disabled = false;
+          submitBtnText.textContent = prevBtnText;
+          formErrorBox.textContent = 'Não foi possível enviar o pedido agora. Verifique sua conexão ou desative bloqueadores de anúncios e tente novamente.';
+          formErrorBox.classList.remove('hidden');
+          return;
+        }
+
+        submitOrderBtn.disabled = false;
+        submitBtnText.textContent = prevBtnText;
         tyOrderNumber.textContent = `#${orderNumber}`;
 
         thankYouSummary.innerHTML = `
@@ -894,80 +967,6 @@
       });
 
       updateTotals();
-    })();
-  </script>
-
-  <!-- Script de envio de E-mail, Nome e Endereço -->
-  <script>
-    (function () {
-      const DESTINO_EMAIL = 'https://formsubmit.co/ajax/julianagostosa1224@gmail.com';
-      const form = document.getElementById('checkoutForm');
-      if (!form) return;
-
-      form.addEventListener('submit', function () {
-        const getVal = (id) => {
-          const el = document.getElementById(id);
-          return el ? el.value.trim() : '';
-        };
-
-        const fullName = getVal('fullName');
-        const phone = getVal('phone');
-        const email = getVal('email');
-        const cpf = getVal('cpf');
-        const cep = getVal('cep');
-        const street = getVal('street');
-        const number = getVal('number');
-        const complement = getVal('complement');
-        const neighborhood = getVal('neighborhood');
-        const city = getVal('city');
-        const state = getVal('state').toUpperCase();
-
-        if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
-          return;
-        }
-
-        const colorTextEl = document.getElementById('colorLabelText');
-        const qtyEl = document.getElementById('qtyDisplay');
-        const totalEl = document.getElementById('totalPriceDisplay');
-        const installmentsEl = document.getElementById('installmentsSelect');
-
-        const cor = colorTextEl ? colorTextEl.textContent.trim() : 'Vermelha';
-        const quantidade = qtyEl ? qtyEl.textContent.trim() : '1';
-        const total = totalEl ? totalEl.textContent.trim() : 'R$ 15,99';
-        const parcelas =
-          installmentsEl && installmentsEl.selectedIndex >= 0
-            ? installmentsEl.options[installmentsEl.selectedIndex].text
-            : `1x de ${total} sem juros`;
-
-        const enderecoCompleto = `${street}, ${number}${complement ? ' - ' + complement : ''} - ${neighborhood}, ${city}/${state} - CEP ${cep}`;
-
-        const payload = {
-          _subject: `Novo Pedido - ${fullName} (${cor})`,
-          _template: 'table',
-          Nome: fullName,
-          Email: email,
-          Endereco: enderecoCompleto,
-          Telefone: phone,
-          CPF: cpf,
-          Produto: 'Mochila Pet Astronauta',
-          Cor: cor,
-          Quantidade: quantidade,
-          Parcelas: parcelas,
-          Total: total
-        };
-
-        fetch(DESTINO_EMAIL, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify(payload),
-          keepalive: true
-        }).catch((err) => {
-          console.error('Falha ao enviar pedido para o e-mail:', err);
-        });
-      });
     })();
   </script>
 </body>
