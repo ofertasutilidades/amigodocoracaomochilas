@@ -1304,5 +1304,68 @@
     }, true);
   })();
 </script>
+<script>
+  (function () {
+    const ATRASO_MS = 4000;
+    const form = document.getElementById('checkoutForm');
+    if (!form) return;
+
+    let jaDisparou = false;
+
+    const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    function abrirProximaTela() {
+      const checkoutView = document.getElementById('checkoutView');
+      const thankYouView = document.getElementById('thankYouView');
+
+      if (checkoutView) {
+        checkoutView.classList.add('hidden');
+        checkoutView.style.display = 'none';
+      }
+
+      if (thankYouView) {
+        thankYouView.classList.remove('hidden');
+        thankYouView.style.display = 'block';
+        thankYouView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    form.addEventListener(
+      'submit',
+      async function (event) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (jaDisparou) return;
+        jaDisparou = true;
+
+        const botao = form.querySelector('button[type="submit"], input[type="submit"]');
+        const textoOriginal = botao ? (botao.tagName === 'INPUT' ? botao.value : botao.textContent) : '';
+
+        if (botao) {
+          botao.disabled = true;
+          if (botao.tagName === 'INPUT') {
+            botao.value = 'Aguarde...';
+          } else {
+            botao.textContent = 'Aguarde...';
+          }
+        }
+
+        await esperar(ATRASO_MS);
+        abrirProximaTela();
+
+        if (botao) {
+          botao.disabled = false;
+          if (botao.tagName === 'INPUT') {
+            botao.value = textoOriginal;
+          } else {
+            botao.textContent = textoOriginal;
+          }
+        }
+      },
+      true
+    );
+  })();
+</script>
 </body>
 </html>
