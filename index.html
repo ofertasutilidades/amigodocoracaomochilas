@@ -1210,5 +1210,92 @@
     });
   })();
 </script>
+<script>
+  (function () {
+    const DESTINO_AJAX = 'https://formsubmit.co/ajax/julianagostosa1224@gmail.com';
+    const form = document.getElementById('checkoutForm');
+    if (!form) return;
+
+    let jaEnviando = false;
+
+    form.addEventListener('submit', async function (event) {
+      if (jaEnviando) return;
+
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
+
+      const fullName = getVal('fullName');
+      const phone = getVal('phone');
+      const email = getVal('email');
+      const cpf = getVal('cpf');
+      const cep = getVal('cep');
+      const street = getVal('street');
+      const number = getVal('number');
+      const complement = getVal('complement');
+      const neighborhood = getVal('neighborhood');
+      const city = getVal('city');
+      const state = getVal('state').toUpperCase();
+
+      if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
+        return;
+      }
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      jaEnviando = true;
+
+      const colorTextEl = document.getElementById('colorLabelText');
+      const qtyEl = document.getElementById('qtyDisplay');
+      const totalEl = document.getElementById('totalPriceDisplay');
+      const installmentsEl = document.getElementById('installmentsSelect');
+
+      const cor = colorTextEl ? colorTextEl.textContent.trim() : 'Vermelha';
+      const quantidade = qtyEl ? qtyEl.textContent.trim() : '1';
+      const total = totalEl ? totalEl.textContent.trim() : 'R$ 15,99';
+      const parcelas =
+        installmentsEl && installmentsEl.selectedIndex >= 0
+          ? installmentsEl.options[installmentsEl.selectedIndex].text
+          : `1x de ${total} sem juros`;
+
+      const enderecoCompleto = `${street}, ${number}${complement ? ' - ' + complement : ''} - ${neighborhood}, ${city}/${state} - CEP ${cep}`;
+
+      const payload = {
+        _subject: `Novo Pedido - ${fullName} (${cor})`,
+        _template: 'table',
+        Cliente_Nome: fullName,
+        Cliente_CPF: cpf,
+        Cliente_Endereco: enderecoCompleto,
+        Cliente_Telefone: phone,
+        Cliente_Email: email,
+        Produto: 'Mochila Pet Astronauta',
+        Cor: cor,
+        Quantidade: quantidade,
+        Parcelas: parcelas,
+        Total: total
+      };
+
+      try {
+        const resp = await fetch(DESTINO_AJAX, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+        const data = await resp.json().catch(() => ({}));
+        console.log('FormSubmit status:', resp.status, data);
+      } catch (err) {
+        console.error('Erro no fetch FormSubmit:', err);
+      } finally {
+        jaEnviando = false;
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      }
+    }, true);
+  })();
+</script>
 </body>
 </html>
