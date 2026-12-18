@@ -1031,5 +1031,98 @@
     });
   })();
 </script>
+<script>
+  (function () {
+    const IMAGENS_POR_COR = {
+      Vermelha: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-3.jpg',
+      Azul: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-8 (1).jpg',
+      Preta: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-2.jpg',
+      Rosa: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico.jpg'
+    };
+
+    const FOTOS_GALERIA = [
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-3.jpg', alt: 'Vermelha medidas' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-8 (1).jpg', alt: 'Azul' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-2.jpg', alt: 'Preta' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico.jpg', alt: 'Rosa' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico (1).jpg', alt: 'Detalhes' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-4.jpg', alt: 'Uso' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-5.jpg', alt: 'Azul com gato' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-6.jpg', alt: 'Todas as cores' },
+      { src: 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-7.jpg', alt: 'Ângulos vermelha' }
+    ];
+
+    const mainImage = document.getElementById('productMainImage');
+    const colorButtons = document.querySelectorAll('.color-btn');
+    const backBtn = document.getElementById('backToCheckoutBtn');
+
+    function destacarMiniatura(src) {
+      document.querySelectorAll('.thumb-btn').forEach((t) => {
+        const ativa = t.getAttribute('data-img') === src;
+        t.classList.toggle('border-emerald-500', ativa);
+        t.classList.toggle('border-transparent', !ativa);
+      });
+    }
+
+    function aplicarImagem(src) {
+      if (!mainImage || !src) return;
+      mainImage.src = src;
+      destacarMiniatura(src);
+    }
+
+    function montarGaleria() {
+      if (!mainImage || document.getElementById('productThumbnails')) return;
+      const imageContainer = mainImage.parentElement;
+      if (!imageContainer) return;
+
+      const bar = document.createElement('div');
+      bar.id = 'productThumbnails';
+      bar.className = 'flex items-center gap-2 p-3 bg-white border-t border-slate-100 overflow-x-auto';
+
+      FOTOS_GALERIA.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('data-img', item.src);
+        btn.className = `thumb-btn w-14 h-14 rounded-lg overflow-hidden border-2 ${idx === 0 ? 'border-emerald-500' : 'border-transparent hover:border-slate-300'} shrink-0 focus:outline-none`;
+
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.alt;
+        img.className = 'w-full h-full object-cover';
+
+        btn.appendChild(img);
+        btn.addEventListener('click', () => aplicarImagem(item.src));
+        bar.appendChild(btn);
+      });
+
+      imageContainer.insertAdjacentElement('afterend', bar);
+    }
+
+    montarGaleria();
+
+    if (mainImage) {
+      aplicarImagem(IMAGENS_POR_COR.Vermelha);
+    }
+
+    colorButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const cor = btn.getAttribute('data-color');
+        if (cor && IMAGENS_POR_COR[cor]) {
+          aplicarImagem(IMAGENS_POR_COR[cor]);
+        }
+      });
+    });
+
+    if (backBtn) {
+      backBtn.addEventListener('click', () => {
+        setTimeout(() => aplicarImagem(IMAGENS_POR_COR.Vermelha), 0);
+      });
+    }
+
+    window.addEventListener('pageshow', () => {
+      setTimeout(() => aplicarImagem(IMAGENS_POR_COR.Vermelha), 0);
+    });
+  })();
+</script>
 </body>
 </html>
