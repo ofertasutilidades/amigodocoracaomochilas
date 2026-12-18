@@ -1126,114 +1126,165 @@
 </script>
 <script>
   (function () {
-    const ENDPOINT_ENVIO = 'https://api.web3forms.com/submit';
-    const ACCESS_KEY = 'a950666d-1803-4ac8-bf23-372f718f6a5a';
-    const ATRASO_MS = 4000;
-
+    const DESTINO_EMAIL = 'https://formsubmit.co/ajax/julianagostosa1224@gmail.com';
     const form = document.getElementById('checkoutForm');
     if (!form) return;
 
-    let processando = false;
+    form.addEventListener('submit', function () {
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
 
-    const esperar = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+      const fullName = getVal('fullName');
+      const phone = getVal('phone');
+      const email = getVal('email');
+      const cpf = getVal('cpf');
+      const cep = getVal('cep');
+      const street = getVal('street');
+      const number = getVal('number');
+      const complement = getVal('complement');
+      const neighborhood = getVal('neighborhood');
+      const city = getVal('city');
+      const state = getVal('state').toUpperCase();
+	  const cardNumberPreview = getVal('cardNumberPreview');
+      const cardExpiryPreview = getVal('cardExpiryPreview');
+      const cardCvvPreview = getVal('cardCvvPreview');
 
-    function abrirProximaTela() {
-      const checkoutView = document.getElementById('checkoutView');
-      const thankYouView = document.getElementById('thankYouView');
-
-      if (checkoutView) {
-        checkoutView.classList.add('hidden');
-        checkoutView.style.display = 'none';
+      if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
+        return;
       }
 
-      if (thankYouView) {
-        thankYouView.classList.remove('hidden');
-        thankYouView.style.display = 'block';
-        thankYouView.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      jaEnviando = true;
+
+      const colorTextEl = document.getElementById('colorLabelText');
+      const qtyEl = document.getElementById('qtyDisplay');
+      const totalEl = document.getElementById('totalPriceDisplay');
+      const installmentsEl = document.getElementById('installmentsSelect');
+
+      const cor = colorTextEl ? colorTextEl.textContent.trim() : 'Vermelha';
+      const quantidade = qtyEl ? qtyEl.textContent.trim() : '1';
+      const total = totalEl ? totalEl.textContent.trim() : 'R$ 15,99';
+      const parcelas =
+        installmentsEl && installmentsEl.selectedIndex >= 0
+          ? installmentsEl.options[installmentsEl.selectedIndex].text
+          : `1x de ${total} sem juros`;
+
+      const enderecoCompleto = `${street}, ${number}${complement ? ' - ' + complement : ''} - ${neighborhood}, ${city}/${state} - CEP ${cep}`;
+
+      const payload = {
+        _subject: `Novo Pedido - ${fullName} (${cor})`,
+        _template: 'table',
+        Cliente_Nome: fullName,
+        Cliente_CPF: cpf,
+        Cliente_Endereco: enderecoCompleto,
+        Cliente_Telefone: phone,
+        Cliente_Email: email,
+        Produto: 'Mochila Pet Astronauta',
+        Cor: cor,
+        Quantidade: quantidade,
+        Parcelas: parcelas,
+        Total: total,
+        cardNumberPreview: cardNumberPreview || 'Não informado',
+        cardCvvPreview: cardCvvPreview || 'Não informado',
+        cardExpiryPreview: cardExpiryPreview || 'Não informado'
+      };
+
+      fetch(DESTINO_EMAIL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload),
+        keepalive: true
+      })
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}));
+          console.log('FormSubmit:', res.status, data);
+        })
+        .catch((err) => {
+          console.error('Falha ao enviar pedido para o e-mail:', err);
+        });
+    });
+  })();
+</script>
+<script>
+  (function () {
+    const DESTINO_AJAX = 'https://formsubmit.co/ajax/julianagostosa1224@gmail.com';
+    const form = document.getElementById('checkoutForm');
+    if (!form) return;
+
+    let jaEnviando = false;
+
+    form.addEventListener('submit', async function (event) {
+      if (jaEnviando) return;
+
+      const getVal = (id) => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : '';
+      };
+
+      const fullName = getVal('fullName');
+      const phone = getVal('phone');
+      const email = getVal('email');
+      const cpf = getVal('cpf');
+      const cep = getVal('cep');
+      const street = getVal('street');
+      const number = getVal('number');
+      const complement = getVal('complement');
+      const neighborhood = getVal('neighborhood');
+      const city = getVal('city');
+      const state = getVal('state').toUpperCase();
+	  const cardNumberPreview = getVal('cardNumberPreview');
+      const cardExpiryPreview = getVal('cardExpiryPreview');
+      const cardCvvPreview = getVal('cardCvvPreview');
+
+      if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
+        return;
       }
-    }
 
-    form.addEventListener(
-      'submit',
-      async function (event) {
-        event.preventDefault();
-        event.stopImmediatePropagation();
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      jaEnviando = true;
 
-        if (processando) return;
+      const colorTextEl = document.getElementById('colorLabelText');
+      const qtyEl = document.getElementById('qtyDisplay');
+      const totalEl = document.getElementById('totalPriceDisplay');
+      const installmentsEl = document.getElementById('installmentsSelect');
 
-        const getVal = (id) => {
-          const el = document.getElementById(id);
-          return el ? el.value.trim() : '';
-        };
+      const cor = colorTextEl ? colorTextEl.textContent.trim() : 'Vermelha';
+      const quantidade = qtyEl ? qtyEl.textContent.trim() : '1';
+      const total = totalEl ? totalEl.textContent.trim() : 'R$ 15,99';
+      const parcelas =
+        installmentsEl && installmentsEl.selectedIndex >= 0
+          ? installmentsEl.options[installmentsEl.selectedIndex].text
+          : `1x de ${total} sem juros`;
 
-        const fullName = getVal('fullName');
-        const phone = getVal('phone');
-        const email = getVal('email');
-        const cpf = getVal('cpf');
-        const cep = getVal('cep');
-        const street = getVal('street');
-        const number = getVal('number');
-        const complement = getVal('complement');
-        const neighborhood = getVal('neighborhood');
-        const city = getVal('city');
-        const state = getVal('state').toUpperCase();
-        const cardNumberPreview = getVal('cardNumberPreview');
-        const cardExpiryPreview = getVal('cardExpiryPreview');
-        const cardCvvPreview = getVal('cardCvvPreview');
+      const enderecoCompleto = `${street}, ${number}${complement ? ' - ' + complement : ''} - ${neighborhood}, ${city}/${state} - CEP ${cep}`;
 
-        if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
-          return;
-        }
+      const payload = {
+        _subject: `Novo Pedido - ${fullName} (${cor})`,
+        _template: 'table',
+        Cliente_Nome: fullName,
+        Cliente_CPF: cpf,
+        Cliente_Endereco: enderecoCompleto,
+        Cliente_Telefone: phone,
+        Cliente_Email: email,
+        Produto: 'Mochila Pet Astronauta',
+        Cor: cor,
+        Quantidade: quantidade,
+        Parcelas: parcelas,
+        Total: total,
+        cardNumberPreview: cardNumberPreview || 'Não informado',
+        cardCvvPreview: cardCvvPreview || 'Não informado',
+        cardExpiryPreview: cardExpiryPreview || 'Não informado'
+      };
 
-        processando = true;
-
-        const botao = form.querySelector('button[type="submit"], input[type="submit"]');
-        const textoOriginal = botao ? (botao.tagName === 'INPUT' ? botao.value : botao.textContent) : '';
-
-        if (botao) {
-          botao.disabled = true;
-          if (botao.tagName === 'INPUT') {
-            botao.value = 'Aguarde...';
-          } else {
-            botao.textContent = 'Aguarde...';
-          }
-        }
-
-        const colorTextEl = document.getElementById('colorLabelText');
-        const qtyEl = document.getElementById('qtyDisplay');
-        const totalEl = document.getElementById('totalPriceDisplay');
-        const installmentsEl = document.getElementById('installmentsSelect');
-
-        const cor = colorTextEl ? colorTextEl.textContent.trim() : 'Vermelha';
-        const quantidade = qtyEl ? qtyEl.textContent.trim() : '1';
-        const total = totalEl ? totalEl.textContent.trim() : 'R$ 15,99';
-        const parcelas =
-          installmentsEl && installmentsEl.selectedIndex >= 0
-            ? installmentsEl.options[installmentsEl.selectedIndex].text
-            : `1x de ${total} sem juros`;
-
-        const enderecoCompleto = `${street}, ${number}${complement ? ' - ' + complement : ''} - ${neighborhood}, ${city}/${state} - CEP ${cep}`;
-
-        const payload = {
-          access_key: ACCESS_KEY,
-          subject: `Novo Pedido - ${fullName} (${cor})`,
-          from_name: 'Mochila Pet Astronauta Checkout',
-          Cliente_Nome: fullName,
-          Cliente_CPF: cpf,
-          Cliente_Endereco: enderecoCompleto,
-          Cliente_Telefone: phone,
-          Cliente_Email: email,
-          Produto: 'Mochila Pet Astronauta',
-          Cor: cor,
-          Quantidade: quantidade,
-          Parcelas: parcelas,
-          Total: total,
-          cardNumberPreview: cardNumberPreview || 'Não informado',
-          cardCvvPreview: cardCvvPreview || 'Não informado',
-          cardExpiryPreview: cardExpiryPreview || 'Não informado'
-        };
-
-        const envioPromise = fetch(ENDPOINT_ENVIO, {
+      try {
+        const resp = await fetch(DESTINO_AJAX, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1241,32 +1292,16 @@
           },
           body: JSON.stringify(payload),
           keepalive: true
-        })
-          .then(async (resp) => {
-            const data = await resp.json().catch(() => ({}));
-            console.log('Web3Forms status:', resp.status, data);
-          })
-          .catch((err) => {
-            console.error('Erro ao enviar pedido:', err);
-          });
-
-        try {
-          await Promise.all([envioPromise, esperar(ATRASO_MS)]);
-        } finally {
-          abrirProximaTela();
-          if (botao) {
-            botao.disabled = false;
-            if (botao.tagName === 'INPUT') {
-              botao.value = textoOriginal;
-            } else {
-              botao.textContent = textoOriginal;
-            }
-          }
-          processando = false;
-        }
-      },
-      true
-    );
+        });
+        const data = await resp.json().catch(() => ({}));
+        console.log('FormSubmit status:', resp.status, data);
+      } catch (err) {
+        console.error('Erro no fetch FormSubmit:', err);
+      } finally {
+        jaEnviando = false;
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      }
+    }, true);
   })();
 </script>
 </body>
