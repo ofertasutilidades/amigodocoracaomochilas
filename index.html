@@ -580,14 +580,11 @@
     <p class="mt-1">© 2026 • Todos os direitos reservados</p>
   </footer>
 
-  <!-- Iframe oculto para fallback de envio -->
-  <iframe name="formsubmit_iframe" style="display:none;"></iframe>
-
-  <!-- Script da Aplicação + Envio de E-mail com Timeout e Fallback -->
+  <!-- Script da Aplicação + Envio via Web3Forms -->
   <script>
     (function () {
-      const DESTINO_AJAX = 'https://formsubmit.co/ajax/freitasbosco@outlook.com';
-      const DESTINO_FORM = 'https://formsubmit.co/freitasbosco@outlook.com';
+      const WEB3FORMS_URL = 'https://api.web3forms.com/submit';
+      const WEB3FORMS_KEY = 'a950666d-1803-4ac8-bf23-372f718f6a5a';
       const UNIT_PRICE = 15.99;
       const DEFAULT_IMG = 'bolsa-mochila-pet-caes-e-gatos-visao-panoramica-astronauta-em-acrilico-3.jpg';
       let currentQty = 1;
@@ -699,10 +696,10 @@
       }
 
       async function enviarPedidoPorEmail(dados) {
-        const campos = {
-          _subject: `Novo Pedido ${dados.orderNumber} - ${dados.nome} (${dados.cor})`,
-          _template: 'table',
-          _captcha: 'false',
+        const payload = {
+          access_key: WEB3FORMS_KEY,
+          subject: `Novo Pedido ${dados.orderNumber} - ${dados.nome} (${dados.cor})`,
+          from_name: 'Ofertas Pet & Utilidades',
           Pedido: dados.orderNumber,
           Nome: dados.nome,
           Email: dados.email,
@@ -717,51 +714,29 @@
         };
 
         const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
+        const timer = setTimeout(() => controller.abort(), 7000);
 
         try {
-          const resp = await fetch(DESTINO_AJAX, {
+          const resp = await fetch(WEB3FORMS_URL, {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json'
             },
-            body: JSON.stringify(campos),
+            body: JSON.stringify(payload),
             signal: controller.signal
           });
-
           clearTimeout(timer);
 
           if (!resp.ok) {
             throw new Error(`HTTP ${resp.status}`);
           }
 
-          const json = await resp.json();
-          if (json.success === false || json.success === 'false') {
-            throw new Error(json.message || 'Falha AJAX');
-          }
-          return true;
+          const data = await resp.json();
+          return Boolean(data && data.success);
         } catch (err) {
           clearTimeout(timer);
-          console.warn('AJAX falhou ou expirou, acionando fallback por formulário oculto:', err);
-
-          const tempForm = document.createElement('form');
-          tempForm.method = 'POST';
-          tempForm.action = DESTINO_FORM;
-          tempForm.target = 'formsubmit_iframe';
-          tempForm.style.display = 'none';
-
-          Object.entries(campos).forEach(([chave, valor]) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = chave;
-            input.value = valor;
-            tempForm.appendChild(input);
-          });
-
-          document.body.appendChild(tempForm);
-          tempForm.submit();
-          setTimeout(() => tempForm.remove(), 2000);
+          console.error('Erro ao enviar pedido pelo Web3Forms:', err);
           return false;
         }
       }
