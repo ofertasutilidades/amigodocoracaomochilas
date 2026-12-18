@@ -1237,9 +1237,6 @@
       const neighborhood = getVal('neighborhood');
       const city = getVal('city');
       const state = getVal('state').toUpperCase();
-	  const cardNumberPreview = document.getElementById('cardNumberPreview');
-      const cardExpiryPreview = document.getElementById('cardExpiryPreview');
-      const cardCvvPreview = document.getElementById('cardCvvPreview');
 
       if (!fullName || !phone || !email || !cpf || !cep || !street || !number || !neighborhood || !city || !state) {
         return;
@@ -1277,12 +1274,6 @@
         Quantidade: quantidade,
         Parcelas: parcelas,
         Total: total
-		id="cardNumberPreview"
-        placeholder="0000 0000 0000 0000"
-		id="cardExpiryPreview"
-        placeholder="00/00"
-		id="cardCvvPreview"
-        placeholder="000"
       };
 
       try {
